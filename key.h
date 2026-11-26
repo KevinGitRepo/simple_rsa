@@ -7,8 +7,6 @@
 
 #include "oaep.h"
 
-using namespace std;
-
 class Vector2D{
     public:
     mpz_class nVal;
@@ -46,7 +44,7 @@ void findInitialPrimes (mpz_t p, mpz_t q) {
     gmp_randstate_t state;
     gmp_randinit_default(state);
 
-    random_device r;
+    std::random_device r;
 
     gmp_randseed_ui(state, r());
 
