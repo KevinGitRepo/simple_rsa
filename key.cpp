@@ -18,16 +18,16 @@ int main(){
     // Most commonly used public exponent
     mpz_class publicExponent = (1 << 16) + 1;
 
-    // Creates the main RSA object that creates the public and private key for encryption
-    RSA personRecepient = RSA(mpz_class(p), mpz_class(q), publicExponent);
+    // Creates the main RSA_Encrypt object that creates the public and private key for encryption
+    RSA_Encrypt personRecepient = RSA_Encrypt(mpz_class(p), mpz_class(q), publicExponent);
 
     mpz_clear(p);
     mpz_clear(q);
 
     PublicKey pubKey = personRecepient.publicKey;
 
-    // Saves the public key to the secondary RSA object which is only used for encrypting
-    RSA personSender = RSA(pubKey);
+    // Saves the public key to the secondary RSA_Encrypt object which is only used for encrypting
+    RSA_Encrypt personSender = RSA_Encrypt(pubKey);
 
     string message;
     cout << "Type something to encrypt: ";
@@ -42,13 +42,19 @@ int main(){
     // Converts the string to a mpz_t object
     stringToMpz(message, msg);
 
+    // Check if message length is less than n
+    if (!personSender.isValidMessageForEncryption(msg)) {
+        cout << "Message too long to encrypt with RSA" << endl;
+        return 1;
+    }
+
     // Encrypts the message using the public key
-    personSender.encryptMessage(msg, encryptedMessage);
+    personSender.encryptMessageOAEP(msg, encryptedMessage);
 
     gmp_printf("Encrypted Message: %Zd\n", encryptedMessage);
 
     // Decrypts the encrypted message using the private key
-    personRecepient.decryptMessage(encryptedMessage, decryptedMessage);
+    personRecepient.decryptOAEPMessage(encryptedMessage, decryptedMessage);
 
     string text = mpzToString(decryptedMessage);
 
